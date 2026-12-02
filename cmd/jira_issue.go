@@ -351,54 +351,6 @@ var transitionColumns = []jira.Column[jira.Transition]{
 	}},
 }
 
-// newJiraIssueCommentCmd adds a comment, wrapping the text as ADF. Plain
-// --body stays a literal paragraph; --markdown opts into inline formatting,
-// [text](url) links, and @[name] mentions (resolved to accounts via user
-// search) without changing the default's behavior.
-func newJiraIssueCommentCmd(f *cmdutil.Factory) *cobra.Command {
-	var body string
-	var markdown bool
-	cmd := &cobra.Command{
-		Use:   "comment <KEY>",
-		Short: "Add a comment to an issue",
-		Long: `Add a comment to an issue.
-
-By default --body is stored verbatim as a plain-text ADF paragraph. Pass
---markdown to interpret it as lightweight markdown:
-
-  **bold**  *italic*  ` + "`code`" + `      inline marks
-  [text](https://example.com)      link
-  @[Jane Doe] or @[jane@acme.com]  mention (resolved to an account)
-
-Blank lines separate paragraphs; single newlines become line breaks. Each
-distinct mention query is resolved through user search and must match exactly
-one active user (or one exact name/email); ambiguous queries are reported so
-you can qualify them.`,
-		Args: cobra.ExactArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
-			if body == "" {
-				return &cmdutil.ValidationError{Message: "--body is required"}
-			}
-			doc, err := commentBody(cmd.Context(), f, body, markdown)
-			if err != nil {
-				return err
-			}
-			payload := map[string]any{"body": doc}
-			resp, err := doJira(cmd.Context(), f, http.MethodPost, "/rest/api/3/issue/"+url.PathEscape(args[0])+"/comment", nil, payload)
-			if err != nil {
-				return err
-			}
-			if wantJSON(f) {
-				return jiraJSON(f, resp)
-			}
-			return printAction(f, "Commented on", args[0])
-		},
-	}
-	cmd.Flags().StringVar(&body, "body", "", "comment text (stored as ADF)")
-	cmd.Flags().BoolVar(&markdown, "markdown", false, "interpret --body as markdown (marks, [text](url) links, @[name] mentions)")
-	return cmd
-}
-
 // commentBody builds the ADF body for a comment: the verbatim single
 // paragraph for plain text, or a markdown conversion with every @[name]
 // mention resolved to an account when --markdown is set.

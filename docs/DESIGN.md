@@ -75,6 +75,11 @@ on top of the generic layer we hand-write curated commands:
 - keychain-backed auth (one-time token in, OS keychain out)
 - the client-side page-**patch engine** (heading / anchor / regex, version-aware)
 - inline comments (v2 public first, internal editor endpoints behind `--experimental`)
+- Jira comment replies: `parentId` on the add-comment body is not in the published
+  spec, but Jira returns it on replies and honors it on create. The command checks the
+  response's `parentId` and deletes the comment and fails if Jira filed it at top level.
+  Files embedded in a comment reference the media file id behind the attachment, read
+  from the 303 the attachment content endpoint answers with.
 - curated UX: a focused set of good commands, not 1,000 generic ones
 
 ## Repo shape

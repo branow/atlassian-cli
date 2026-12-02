@@ -28,6 +28,7 @@ no `acli` command (checked against `acli` 1.3.39's `--help`):
 | --- | --- | --- |
 | Set a custom field or priority on an existing issue | No; `workitem edit` sets only summary, description, assignee, labels and type | `atl jira issue edit PROJ-1 -f customfield_10010=…` |
 | Comment with Markdown, links and @mentions | Plain text or raw ADF JSON only | `atl jira issue comment --markdown` |
+| Reply in a comment's thread, with files shown inline | No | `atl jira issue comment --reply-to <id> --attach <file>` |
 | Upload a file to an issue | No; attachments can only be listed and deleted | `atl jira issue attach` |
 | Download an issue attachment | No | `atl jira issue attachment download` |
 | See the Bitbucket PRs linked to an issue | No | `atl jira issue prs` |
@@ -94,6 +95,7 @@ atl jira issue edit PROJ-123 -f priority=High
 atl jira issue transition PROJ-123 --to "In Progress"
 atl jira issue comment PROJ-123 --body "on it"
 atl jira issue comment PROJ-123 --markdown --body "shipped in [PR](https://x/42), @[Jane Doe] please verify"
+atl jira issue comment PROJ-123 --reply-to 10042 --body "fixed, see below" --attach ./after.png
 atl jira issue attach PROJ-123 ./diagram.png
 atl jira issue attachment ls PROJ-123
 atl jira issue attachment download 12345 --out ./report.xlsx
